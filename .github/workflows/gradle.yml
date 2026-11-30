@@ -2,7 +2,7 @@ name: Java CI with Gradle
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "develop" ]
   pull_request:
     branches: [ "main" ]
 
@@ -15,10 +15,10 @@ jobs:
     steps:
     - uses: actions/checkout@v6.0.3
 
-    - name: Set up JDK 25
+    - name: Set up JDK 27
       uses: actions/setup-java@v5.6.0
       with:
-        java-version: '25'
+        java-version: '27'
         distribution: 'temurin' # Temurin provides stable LTS builds for Java 25
         cache: 'gradle'        # Built-in caching for faster builds
 
