@@ -1,7 +1,11 @@
 ---
 server:
   port: 8443
-  forward-headers-strategy: framework
+  request:
+    header:
+      forwarded:
+        strategy: framework
+        use-prefix: true
   tomcat:
     remoteip:
       protocol-header: X-Forwarded-Proto
