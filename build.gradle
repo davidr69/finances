@@ -28,6 +28,10 @@ group = 'com.lavacro'
 version = '6.1.1'
 description = 'finances'
 
+configurations {
+	mockitoAgent
+}
+
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
@@ -60,12 +64,23 @@ dependencies {
 	testImplementation 'org.springframework.boot:spring-boot-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.springframework.security:spring-security-test'
+	testImplementation 'org.mockito:mockito-core'
+
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+	mockitoAgent('org.mockito:mockito-core') {
+		transitive = false
+	}
+}
+
+tasks.withType(Test).configureEach {
+	jvmArgs += "-javaagent:${configurations.mockitoAgent.asPath}"
 }
 
 tasks.withType(JavaCompile).configureEach {
 	options.encoding = 'UTF-8'
 }
 
-test {
+tasks.named('test') {
 	useJUnitPlatform()
 }

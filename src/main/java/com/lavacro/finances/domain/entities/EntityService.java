@@ -10,6 +10,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -98,10 +99,10 @@ public class EntityService {
 	}
 
 	public List<Integer> findEntitiesNeedingVectorSync() {
-		return jdbcClient.sql(STALE_VECTOR_IDS_SQL)
-			.param(vectorReconcileGraceSeconds)
-			.query(Integer.class)
-			.list();
+		return entityRepository.getStaleVectors(vectorReconcileGraceSeconds)
+			.stream()
+			.map(EntityDTO::getId)
+			.collect(Collectors.toList());
 	}
 
 	public boolean updateRag(Integer id, String rag) {
