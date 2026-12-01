@@ -10,6 +10,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -29,35 +30,10 @@ public class EntityService {
 	""";
 
 	@Language("SQL")
-	private static final String GET_ALL_ENTITIES = """
-		SELECT id, acct AS account, description, address, bank_alias AS aliases,
-			(embedding IS NOT NULL) AS validated
-		FROM entities
-		ORDER BY LOWER(description)
-	""";
-
-	@Language("SQL")
-	private static final String GET_ENTITY_SQL = """
-		SELECT id, acct AS account, description, address, bank_alias AS aliases,
-			(embedding IS NOT NULL) AS validated
-		FROM entities
-		WHERE id = ?
-	""";
-
-	@Language("SQL")
 	private static final String UPDATE_RAG_SQL = """
 		UPDATE entities
 		SET bank_alias = ?
 		WHERE id = ?
-	""";
-
-	@Language("SQL")
-	private static final String STALE_VECTOR_IDS_SQL = """
-		SELECT id
-		FROM entities
-		WHERE rag_updated IS NOT NULL
-		  AND (vector_sync IS NULL OR vector_sync < rag_updated)
-		  AND rag_updated < NOW() - MAKE_INTERVAL(secs => ?)
 	""";
 
 	GenericResponse deleteEntity(Integer id) {
@@ -81,11 +57,7 @@ public class EntityService {
 	}
 
 	EntityDTO getEntity(Integer id) {
-		EntityDTO entity = jdbcClient.sql(GET_ENTITY_SQL)
-			.param(id)
-			.query(EntityDTO.class)
-			.optional()
-			.orElse(null);
+		EntityDTO entity = entityRepository.getEntity(id);
 		if(entity == null) {
 			log.error("Entity not found with id: {}", id);
 		} else {
@@ -95,7 +67,11 @@ public class EntityService {
 	}
 
 	List<EntityDTO> getAllEntities() {
-		return jdbcClient.sql(GET_ALL_ENTITIES).query(EntityDTO.class).list();
+		return entityRepository.getAllEntities();
+	}
+
+	List<EntityDTO> getValidatedEntities() {
+		return entityRepository.getValidatedEntities();
 	}
 
 	public List<Integer> findEntitiesNeedingVectorSync() {
