@@ -64,9 +64,7 @@ public class EntityAPI {
 
 	@GetMapping()
 	List<EntityDTO> getActiveEntities() {
-		return entityService.getAllEntities().stream()
-			.filter(EntityDTO::isValidated)
-			.toList();
+		return entityService.getValidatedEntities();
 	}
 
 }

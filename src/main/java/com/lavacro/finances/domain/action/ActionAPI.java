@@ -1,7 +1,6 @@
 package com.lavacro.finances.domain.action;
 
 import com.lavacro.finances.domain.TransactionList;
-import com.lavacro.finances.dto.ActionDTO;
 import com.lavacro.finances.model.*;
 
 import lombok.RequiredArgsConstructor;

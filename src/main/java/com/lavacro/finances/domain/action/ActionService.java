@@ -1,7 +1,6 @@
 package com.lavacro.finances.domain.action;
 
 import com.lavacro.finances.dto.TransactionDTO;
-import com.lavacro.finances.dto.ActionDTO;
 import com.lavacro.finances.dto.TransactionTypeDTO;
 import com.lavacro.finances.model.*;
 
@@ -17,6 +16,7 @@ import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.Month;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,31 +33,6 @@ public class ActionService {
 	static {
 		nf.setMinimumFractionDigits(2);
 	}
-
-	@Language("SQL")
-	private static final String SUM_UP_TO_DATE = """
-		SELECT SUM(amount) AS balance
-		FROM action
-		WHERE account = ? AND visible = 't' AND mydate < ?
-	""";
-
-	@Language("SQL")
-	private static final String SUM_FOR_ACCOUNT = """
-		SELECT SUM(amount) AS balance
-		FROM action
-		WHERE account = ? AND reconciled='t'
-	""";
-
-	@Language("SQL")
-	private static final String ONE_ACCOUNT_WITHIN_DATE = """
-		SELECT act.sequence, act.amount, act.mydate, act.reference, act.reconciled, act.visible,
-			e.description AS entity, trn.description AS method
-		FROM action act
-		JOIN entities e ON act.entity = e.id
-		JOIN trans_type trn on act.method = trn.id
-		WHERE act.account = ? AND act.mydate BETWEEN ? AND ?
-		ORDER BY mydate, amount DESC, e.description
-	""";
 
 	@Language("SQL")
 	private static final String SET_VISIBLE_TRUE = "UPDATE action SET visible = 't' WHERE sequence IN (:ids)";
@@ -142,8 +117,7 @@ public class ActionService {
 			endDate = startDate.plusMonths(1).minusDays(1);
 		}
 
-		Optional<BigDecimal> bal = jdbcClient.sql(SUM_UP_TO_DATE).params(account,startDate).query(BigDecimal.class).optional();
-		BigDecimal balance = bal.orElse(BigDecimal.ZERO);
+		BigDecimal balance = actionRepository.sumUpToDate(account, startDate);
 
 		return getEntries(balance, account, startDate, endDate);
 	}
@@ -155,34 +129,32 @@ public class ActionService {
 		// but in a simple RowMapper, a local variable works fine.
 		final BigDecimal[] runningTotal = { (tempBal == null ? BigDecimal.ZERO : tempBal) };
 
-		return jdbcClient.sql(ONE_ACCOUNT_WITHIN_DATE)
-				.params(List.of(account, java.sql.Date.valueOf(startDate), java.sql.Date.valueOf(endDate)))
-				.query((rs, rowNum) -> {
-					BigDecimal amount = rs.getBigDecimal("amount");
-					boolean visible = rs.getBoolean("visible");
+		List<TransactionDTO> rv = new ArrayList<>();
 
-					if (visible) {
-						runningTotal[0] = runningTotal[0].add(amount);
-					}
+		actionRepository.oneAccountWithinDate(account, java.sql.Date.valueOf(startDate), java.sql.Date.valueOf(endDate)).
+			forEach( row -> {
 
-					return new TransactionDTO(
-							rs.getInt("sequence"),
-							amount,
-							rs.getDate("mydate").toLocalDate(),
-							rs.getString("reference"),
-							rs.getBoolean("reconciled"),
-							visible,
-							rs.getString("entity"),
-							rs.getString("method"),
-							visible ? nf.format(runningTotal[0]) : ""
-					);
-				})
-				.list();
+				if(row.visible()) {
+					runningTotal[0] = runningTotal[0].add(row.amount());
+				}
+
+				rv.add(new TransactionDTO(
+					row.sequence(),
+					row.amount(),
+					row.mydate(),
+					row.reference(),
+					row.reconciled(),
+					row.visible(),
+					row.entity(),
+					row.method(),
+					row.visible() ? nf.format(runningTotal[0]) : ""
+				));
+			});
+		return rv;
 	}
 
 	public BigDecimal getBalance(final Integer account) {
-		Optional<BigDecimal> bal = jdbcClient.sql(SUM_FOR_ACCOUNT).params(account).query(BigDecimal.class).optional();
-		return bal.orElse(BigDecimal.ZERO);
+		return actionRepository.sumForAccount(account);
 	}
 
 	void updateIncludes(final IncludesModifyRequest req) {

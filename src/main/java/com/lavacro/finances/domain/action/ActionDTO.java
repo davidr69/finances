@@ -1,4 +1,4 @@
-package com.lavacro.finances.dto;
+package com.lavacro.finances.domain.action;
 
 import lombok.Data;
 import org.springframework.data.annotation.Id;
