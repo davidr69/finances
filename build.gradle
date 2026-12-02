@@ -2,14 +2,14 @@ plugins {
 	id 'org.springframework.boot' version "${springBootVersion}"
 	id 'java'
 	id 'io.spring.dependency-management' version '1.1.7'
-	id 'com.google.protobuf' version '0.10.0'
+	id 'com.google.protobuf' version '0.10.1'
 }
 
-def javaVersion = System.getProperty('os.arch') == 'aarch64' ? 26 : 25
+//def javaVersion = System.getProperty('os.arch') == 'aarch64' ? 26 : 25
 
 java {
   toolchain {
-    languageVersion = JavaLanguageVersion.of(javaVersion)
+    languageVersion = JavaLanguageVersion.of(27)
   }
 }
 
@@ -25,8 +25,12 @@ repositories {
 }
 
 group = 'com.lavacro'
-version = '6.0.0'
+version = '6.1.2'
 description = 'finances'
+
+configurations {
+	mockitoAgent
+}
 
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-web'
@@ -39,12 +43,12 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
 	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
-	implementation 'org.springframework.modulith:spring-modulith-starter-jdbc:2.1.1'
+	implementation 'org.springframework.modulith:spring-modulith-starter-jdbc:2.2.0'
 
 	implementation 'org.springframework.session:spring-session-data-redis'
 
 	implementation 'jakarta.validation:jakarta.validation-api'
-	implementation 'org.postgresql:postgresql:42.7.13'
+	implementation 'org.postgresql:postgresql:42.7.15'
 
 	implementation 'com.google.protobuf:protobuf-java:4.36.2'
 
@@ -60,12 +64,23 @@ dependencies {
 	testImplementation 'org.springframework.boot:spring-boot-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.springframework.security:spring-security-test'
+	testImplementation 'org.mockito:mockito-core'
+
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+	mockitoAgent('org.mockito:mockito-core') {
+		transitive = false
+	}
+}
+
+tasks.withType(Test).configureEach {
+	jvmArgs += "-javaagent:${configurations.mockitoAgent.asPath}"
 }
 
 tasks.withType(JavaCompile).configureEach {
 	options.encoding = 'UTF-8'
 }
 
-test {
+tasks.named('test') {
 	useJUnitPlatform()
 }

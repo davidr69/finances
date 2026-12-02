@@ -1,15 +1,15 @@
 # Build stage
-ARG APP_VERSION="6.0.0"
+ARG APP_VERSION="6.1.2"
 
-FROM docker.io/gradle:9-jdk25 AS builder
+FROM docker.io/gradle:9-jdk27 AS builder
 ARG APP_VERSION
 WORKDIR /build
 COPY . .
 RUN gradle build -x test
 
 # Runtime stage
-FROM registry:5000/awscorretto:25
-ARG APP_VERSION="6.0.0"
+FROM registry:5000/awscorretto:27-alpine
+ARG APP_VERSION="6.1.2"
 COPY --from=builder /build/build/libs/finances-${APP_VERSION}.jar /app/finances.jar
 WORKDIR /app
 USER nobody

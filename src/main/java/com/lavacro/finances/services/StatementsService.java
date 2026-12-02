@@ -2,7 +2,6 @@ package com.lavacro.finances.services;
 
 import com.lavacro.finances.dto.StatementDTO;
 import com.lavacro.finances.kafka.DecisionEvent;
-import com.lavacro.finances.kafka.service.DecisionService;
 import com.lavacro.finances.shared.proto.DecisionProto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +23,6 @@ import java.util.Map;
 public class StatementsService {
 	private final JdbcClient jdbcClient;
 	private final JdbcTemplate jdbcTemplate; // for bulk writes
-//	private final DecisionService decisionService;
 	private final ApplicationEventPublisher applicationEventPublisher;
 
 	private static final String USE_VECTOR = "vector";
@@ -57,7 +55,7 @@ public class StatementsService {
 
 	@Language(value = "SQL")
 	private static final String GET_STAGING_RECORD = """
-		SELECT a.mydate, a.entity, a.llm_entity, a.amount, e.default_type AS type1, COALESCE(llm.default_type, 0) AS type2,
+		SELECT a.mydate, a.entity, a.llm_entity, a.amount, COALESCE(e.default_type, 0) AS type1, COALESCE(llm.default_type, 0) AS type2,
 			CASE
 				WHEN a.llm_entity IS NOT NULL THEN llm.embedding IS NULL
 			END AS new_entity
@@ -79,7 +77,7 @@ public class StatementsService {
 	""";
 
 	@Language(value = "SQL")
-	private static final String UPDATE_ENTITY = "UPDATE staging.action SET llm_entity = :entity WHERE action_id = :id";
+	private static final String UPDATE_ENTITY = "UPDATE staging.action SET entity = :entity WHERE action_id = :id";
 
 	public List<StatementDTO> getStatement(Integer account) {
 		List<StatementDTO> statements = new ArrayList<>();
@@ -128,8 +126,7 @@ public class StatementsService {
 						.setNewVendorId((Integer) row.get("llm_entity"))
 						.build();
 					// right now, don't need the other fields in the protobuf message
-//					decisionService.send(message);
-					applicationEventPublisher.publishEvent(new DecisionEvent(message));
+					applicationEventPublisher.publishEvent(DecisionEvent.of(message));
 				}
 			}
 			// implicitly reject

@@ -1,8 +1,7 @@
-package com.lavacro.finances.services;
+package com.lavacro.finances.domain.entities;
 
 import com.lavacro.finances.dto.EntityDTO;
 import com.lavacro.finances.model.GenericResponse;
-import com.lavacro.finances.repositories.jdbc.EntityRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.intellij.lang.annotations.Language;
@@ -11,6 +10,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -24,15 +24,8 @@ public class EntityService {
 
 	@Language("SQL")
 	private static final String INSERT_ENTITY_SQL = """
-		INSERT INTO entities (acct, description, address)
-		VALUES (?, ?, ?)
-	""";
-
-	@Language("SQL")
-	private static final String GET_ALL_ENTITIES = """
-		SELECT id, acct, description, address, bank_alias, embedding
-		FROM entities
-		ORDER BY LOWER(description)
+		INSERT INTO entities (acct, description, address, default_type)
+		VALUES (?, ?, ?, 0)
 	""";
 
 	@Language("SQL")
@@ -42,16 +35,7 @@ public class EntityService {
 		WHERE id = ?
 	""";
 
-	@Language("SQL")
-	private static final String STALE_VECTOR_IDS_SQL = """
-		SELECT id
-		FROM entities
-		WHERE rag_updated IS NOT NULL
-		  AND (vector_sync IS NULL OR vector_sync < rag_updated)
-		  AND rag_updated < NOW() - MAKE_INTERVAL(secs => ?)
-	""";
-
-	public GenericResponse deleteEntity(Integer id) {
+	GenericResponse deleteEntity(Integer id) {
 		GenericResponse resp = new GenericResponse();
 		try {
 			entityRepository.deleteById(id);
@@ -65,32 +49,35 @@ public class EntityService {
 		return resp;
 	}
 
-	public void createEntity(String description, String account, String address) {
+	void createEntity(String description, String account, String address) {
 		jdbcClient.sql(INSERT_ENTITY_SQL)
 			.params(account, description, address)
 			.update();
 	}
 
-	public EntityDTO getEntity(Integer id) {
-		EntityDTO entity = entityRepository.findById(id).orElse(null);
+	EntityDTO getEntity(Integer id) {
+		EntityDTO entity = entityRepository.getEntity(id);
 		if(entity == null) {
 			log.error("Entity not found with id: {}", id);
-			return null;
+		} else {
+			log.info("Returning: {}", entity);
 		}
-		entity.setEmbedding(null);
-		log.info("Returning: {}", entity);
 		return entity;
 	}
 
-	public List<EntityDTO> getAllEntities() {
-		return jdbcClient.sql(GET_ALL_ENTITIES).query(EntityDTO.class).list();
+	List<EntityDTO> getAllEntities() {
+		return entityRepository.getAllEntities();
+	}
+
+	List<EntityDTO> getValidatedEntities() {
+		return entityRepository.getValidatedEntities();
 	}
 
 	public List<Integer> findEntitiesNeedingVectorSync() {
-		return jdbcClient.sql(STALE_VECTOR_IDS_SQL)
-			.param(vectorReconcileGraceSeconds)
-			.query(Integer.class)
-			.list();
+		return entityRepository.getStaleVectors(vectorReconcileGraceSeconds)
+			.stream()
+			.map(EntityDTO::getId)
+			.collect(Collectors.toList());
 	}
 
 	public boolean updateRag(Integer id, String rag) {

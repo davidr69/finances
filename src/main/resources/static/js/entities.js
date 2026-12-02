@@ -7,14 +7,15 @@ export default class Entities {
 	}
 
 	deleteEntity = (eId) => {
-		fetch(`/api/v1/entities/${eId}`, {
+		fetch(`api/v1/entities/${eId}`, {
 			method: 'DELETE'
 		}).then(resp => {
 			resp.json().then(data => {
 				if(data.code === 0) {
 					window.location = window.location.href;
+				} else {
+					alert(data.message);
 				}
-				alert(data.message);
 			});
 		}).catch((error) => {
 			console.error('Error occurred while deleting entity:', error);
@@ -25,16 +26,17 @@ export default class Entities {
 		if(this.validate === false) {
 			this.validate = true;
 
+			let retries = 3;
+
 			// publishing a Kafka message is asynchronous, so don't need a promise or any type of synchronous "workflow"
-			fetch(`/api/v1/entities/accept/${id}`, {
+			fetch(`api/v1/entities/accept/${id}`, {
 				method: 'PUT'
 			}).catch((error) => {
 				console.error('Error occurred while validating entity:', error);
 			});
 
-			let klass = el.getAttribute('class');
 			el.setAttribute('class', 'fa fa-spinner fa-pulse small-glyph fa-fw');
-			setInterval(() => {
+			let interval = setInterval(() => {
 				console.log('Polling for validation...');
 
 				fetch(`api/v1/entities/${id}`).then(resp => {
@@ -46,9 +48,16 @@ export default class Entities {
 							}
 						});
 					}
+					if (retries-- === 0) {
+						el.setAttribute('class', 'fa fa-exclamation-triangle small-glyph');
+						this.validate = false;
+						clearInterval(interval);
+					}
 				}).catch((error) => {
 					console.error('Error occurred while polling entity validation:', error);
 					el.setAttribute('class', 'fa fa-exclamation-triangle small-glyph');
+					clearInterval(interval);
+					this.validate = false;
 				});
 			}, 5000);
 		} else {
@@ -106,5 +115,15 @@ export default class Entities {
 				}
 			})
 		});
+	}
+
+	submitForm = () => {
+		let params = getUrlParams();
+		const f = document.getElementById('entities_form');
+
+		f['year'].value = params['year'];
+		f['account'].value = params['account'];
+
+		f.submit();
 	}
 }
