@@ -1,6 +1,6 @@
-package com.lavacro.finances.controllers;
+package com.lavacro.finances.domain.action;
 
-import com.lavacro.finances.domain.action.ActionService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.stereotype.Controller;
@@ -12,12 +12,9 @@ import java.util.Calendar;
 
 @Controller
 @Slf4j
+@RequiredArgsConstructor
 public class Cashbook {
 	private final ActionService actionService;
-
-	public Cashbook(ActionService actionService) {
-		this.actionService = actionService;
-	}
 
 	@GetMapping(value = "/cashbook")
 	public String makePage(

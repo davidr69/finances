@@ -1,6 +1,5 @@
-package com.lavacro.finances.controllers;
+package com.lavacro.finances.domain.statements;
 
-import com.lavacro.finances.services.StatementsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -12,12 +11,12 @@ import org.springframework.ui.Model;
 @Controller
 @Slf4j
 @RequiredArgsConstructor
-public class Statements {
+public class StatementsController {
 	private final StatementsService statementsService;
 
 	@GetMapping(value = "/merge_statement")
 	@PreAuthorize("hasAuthority('PERMISSION_MERGE_STATEMENT')")
-	public String mergeStatement(
+	String mergeStatement(
 			Model model,
 			@RequestParam("year") Integer year,
 			@RequestParam("account") Integer account

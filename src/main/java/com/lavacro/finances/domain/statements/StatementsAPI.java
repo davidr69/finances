@@ -1,9 +1,8 @@
-package com.lavacro.finances.api.v1;
+package com.lavacro.finances.domain.statements;
 
 import com.lavacro.finances.kafka.service.DecisionService;
 import com.lavacro.finances.kafka.service.NotifyAgent;
 import com.lavacro.finances.model.GenericResponse;
-import com.lavacro.finances.services.StatementsService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,7 +34,7 @@ public class StatementsAPI {
 
 	@PostMapping(value = "/statement_merge")
 	@PreAuthorize("hasAuthority('PERMISSION_MERGE_STATEMENT')")
-	public String statementMerge(@RequestBody Map<Integer, String> selections, @RequestParam("account") Integer account) {
+	String statementMerge(@RequestBody Map<Integer, String> selections, @RequestParam("account") Integer account) {
 		log.info("merge: {}", selections);
 		try {
 			statementsService.mergeSelections(selections, account);
@@ -48,7 +47,7 @@ public class StatementsAPI {
 
 	@PutMapping(value = "/update_staging_vendor")
 	@PreAuthorize("hasAuthority('PERMISSION_MERGE_STATEMENT')")
-	public String updateEntity(@RequestParam("entity") Integer entity, @RequestParam("id") Integer id) {
+	String updateEntity(@RequestParam("entity") Integer entity, @RequestParam("id") Integer id) {
 		log.info("updateEntity: set vendor for id {} to {}", id, entity);
 		try {
 			statementsService.updateEntity(id, entity);
@@ -61,7 +60,7 @@ public class StatementsAPI {
 
 	@PutMapping(value = "/refresh_vectors")
 	@PreAuthorize("hasAuthority('PERMISSION_REFRESH_VECTORS')")
-	public String refreshVectors() {
+	String refreshVectors() {
 		log.info("Refresh vectors ...");
 		try {
 			decisionService.refreshVectors();
@@ -74,7 +73,7 @@ public class StatementsAPI {
 
 	@PostMapping("/upload_statement")
 	@PreAuthorize("hasAuthority('PERMISSION_UPLOAD_STATEMENT')")
-	public ResponseEntity<GenericResponse> uploadStatement(
+	ResponseEntity<GenericResponse> uploadStatement(
 		HttpServletRequest request,
 		@RequestParam("file") MultipartFile file
 	) {

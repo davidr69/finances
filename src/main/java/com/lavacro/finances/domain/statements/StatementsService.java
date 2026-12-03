@@ -1,6 +1,5 @@
-package com.lavacro.finances.services;
+package com.lavacro.finances.domain.statements;
 
-import com.lavacro.finances.dto.StatementDTO;
 import com.lavacro.finances.kafka.DecisionEvent;
 import com.lavacro.finances.shared.proto.DecisionProto;
 import lombok.RequiredArgsConstructor;
@@ -79,7 +78,7 @@ public class StatementsService {
 	@Language(value = "SQL")
 	private static final String UPDATE_ENTITY = "UPDATE staging.action SET entity = :entity WHERE action_id = :id";
 
-	public List<StatementDTO> getStatement(Integer account) {
+	List<StatementDTO> getStatement(Integer account) {
 		List<StatementDTO> statements = new ArrayList<>();
 		jdbcClient.sql(GET_STATEMENT_QUERY).param("account", account).query(rows -> {
 			int vectorId = rows.getInt("vector_id");
@@ -100,7 +99,7 @@ public class StatementsService {
 		return statements;
 	}
 
-	public void mergeSelections(Map<Integer, String> selections, int account) {
+	void mergeSelections(Map<Integer, String> selections, int account) {
 		List<Insert> insertions = new ArrayList<>();
 		List<Integer> idsToDelete = new ArrayList<>();
 
@@ -156,7 +155,7 @@ public class StatementsService {
 		log.info("Merged transactions");
 	}
 
-	public void updateEntity(Integer rowId, Integer entity) {
+	void updateEntity(Integer rowId, Integer entity) {
 		jdbcClient.sql(UPDATE_ENTITY).param("entity", entity).param("id", rowId).update();
 	}
 }
