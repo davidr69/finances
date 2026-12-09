@@ -18,7 +18,7 @@ import java.time.LocalDate;
 import java.time.Month;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.sql.Date;
 
 @Service
 @Slf4j
@@ -131,7 +131,7 @@ public class ActionService {
 
 		List<TransactionDTO> rv = new ArrayList<>();
 
-		actionRepository.oneAccountWithinDate(account, java.sql.Date.valueOf(startDate), java.sql.Date.valueOf(endDate)).
+		actionRepository.oneAccountWithinDate(account, Date.valueOf(startDate), Date.valueOf(endDate)).
 			forEach( row -> {
 
 				if(row.visible()) {

@@ -1,4 +1,4 @@
-package com.lavacro.finances.dto;
+package com.lavacro.finances.domain.statements;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
