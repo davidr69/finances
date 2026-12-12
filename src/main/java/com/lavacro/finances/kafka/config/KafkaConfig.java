@@ -20,7 +20,7 @@ public class KafkaConfig {
 
     @Bean
 	ProducerFactory<String, byte[]> byteArrayProducerFactory(KafkaProperties props) {
-		Map<String, Object> config = new HashMap<>(KafkaConfigBuilder.of(props).consumer().build());
+		Map<String, Object> config = new HashMap<>(KafkaConfigBuilder.of(props).producer().build());
 		config.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, ByteArraySerializer.class);
         return new DefaultKafkaProducerFactory<>(config);
     }
@@ -33,7 +33,7 @@ public class KafkaConfig {
 
     @Bean
     ProducerFactory<String, DecisionProto.DecisionMessage> protoProducerFactory(KafkaProperties props) {
-		Map<String, Object> config = new HashMap<>(KafkaConfigBuilder.of(props).consumer().build());
+		Map<String, Object> config = new HashMap<>(KafkaConfigBuilder.of(props).producer().build());
 		config.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         config.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, DecisionSerializer.class);
         return new DefaultKafkaProducerFactory<>(config);
