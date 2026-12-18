@@ -29,9 +29,9 @@ public class EntitiesController {
 	@PostMapping(value = "/entities", consumes = {MediaType.APPLICATION_FORM_URLENCODED_VALUE})
 	String addEntity(
 		Model model,
-		@RequestParam(value = "description") String description,
-		@RequestParam(value = "account", required = false) String account,
-		@RequestParam(value = "address", required = false) String address
+		@RequestParam(value = "new_description") String description,
+		@RequestParam(value = "new_account", required = false) String account,
+		@RequestParam(value = "new_address", required = false) String address
 	) {
 		// Sanitize description to reduce XSS risk while allowing non-English characters.
 		String sanitized = description == null ? null : description.trim();
@@ -42,6 +42,8 @@ public class EntitiesController {
 			// characters such as ZWNJ/ZWJ that are meaningful in some scripts
 			sanitized = sanitized.replaceAll("[\\p{Cc}&&[^\\t\\n\\r]]|\\p{Cn}", "");
 		}
+
+		log.info("Adding entity: {}", sanitized);
 
 		try {
 			entityService.createEntity(sanitized, account, address);

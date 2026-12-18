@@ -21,7 +21,6 @@ public class EntityDTO {
 
 	private String address;
 
-	@Column(value = "bank_alias")
 	private String aliases;
 
 	@Column(value = "rag_updated")
