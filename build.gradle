@@ -50,7 +50,7 @@ dependencies {
 	implementation 'jakarta.validation:jakarta.validation-api'
 	implementation 'org.postgresql:postgresql:42.7.15'
 
-	implementation 'com.google.protobuf:protobuf-java:4.36.2'
+	implementation 'com.google.protobuf:protobuf-java:4.37.0'
 
 	testImplementation 'org.springframework.kafka:spring-kafka-test'
 
