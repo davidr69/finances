@@ -124,6 +124,10 @@ export default class Entities {
 		f['year'].value = params['year'];
 		f['account'].value = params['account'];
 
+		f['form_description'].value = document.getElementById('new_description').value;
+		f['form_account'].value = document.getElementById('new_account').value;
+		f['form_address'].value = document.getElementById('new_address').value;
+
 		f.submit();
 	}
 }

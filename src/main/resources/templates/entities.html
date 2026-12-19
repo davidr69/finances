@@ -29,9 +29,13 @@
 
 <div th:insert="~{nav :: menu}"></div>
 
-<form id="entities_form">
+<form id="entities_form" action="entities" method="POST">
 	<input type="hidden" name="account" id="account"/>
 	<input type="hidden" name="year" id="year"/>
+	<input type="hidden" name="new_description" id="form_description"/>
+	<input type="hidden" name="new_account" id="form_account"/>
+	<input type="hidden" name="new_address" id="form_address"/>
+</form>
 <table class="mytable entities">
 	<caption style="display: none;">Entities</caption>
 	<thead>
@@ -44,6 +48,19 @@
 		</tr>
 	</thead>
 	<tbody>
+		<tr>
+			<td><label>
+				<input type="text" size="32" maxlength="64" id="new_description" required="required"/>
+			</label></td>
+			<td>&nbsp;</td>
+			<td><label>
+				<input type="text" size="25" maxlength="25" id="new_account"/>
+			</label></td>
+			<td><label>
+				<input type="text" size="32" maxlength="128" id="new_address"/>
+			</label></td>
+			<td><input type="button" value=" add this " onclick="entities.submitForm()"/></td>
+		</tr>
 		<tr th:each="entity:${entityList}">
 			<td th:switch="${entity.isValidated}">
 				<span th:case="true" th:text="${entity.description}" th:remove="tag"></span>
@@ -64,22 +81,8 @@
 			<td th:text="${entity.address}"></td>
 			<td>&nbsp;</td>
 		</tr>
-		<tr>
-			<td><label>
-				<input type="text" size="32" maxlength="64" name="description" required="required"/>
-			</label></td>
-			<td>&nbsp;</td>
-			<td><label>
-				<input type="text" size="25" maxlength="25" name="account"/>
-			</label></td>
-			<td><label>
-				<input type="text" size="32" maxlength="128" name="address"/>
-			</label></td>
-			<td><input type="button" value=" add this " onclick="entities.submitForm()"/></td>
-		</tr>
 	</tbody>
 </table>
-</form>
 
 </body>
 </html>
